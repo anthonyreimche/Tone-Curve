@@ -5,22 +5,22 @@
 // with, so a test can drive an edit and its commit the way the real one would.
 
 import * as React from "react";
-import { create } from "zustand";
+import { create, type StoreApi } from "zustand";
 import type {
   CurveEditorProps,
   CurvePoint,
   DevelopParams,
-  DevelopStoreState,
-  MaskScope,
+  DevelopState,
+  MaskParamScope,
   PanelContribution,
   PanelProps,
   ProcessingStageContribution,
   SafelightAPI,
   SettingsContribution,
-  StoreApi,
   ToneCurveChannel,
   ToneCurves,
 } from "../../src/safelight";
+import { fakeCurves, type FakeCurves } from "./curves";
 
 export type DevelopCall =
   | { setToneCurve: ToneCurveChannel; points: CurvePoint[] }
@@ -33,9 +33,31 @@ const LINE = [
 ];
 export const DEFAULT_CURVES: ToneCurves = { rgb: LINE, red: LINE, green: LINE, blue: LINE };
 
+/** The part of core's develop store the panel and its reset use. */
+export type DevelopSlice = Pick<DevelopState, "setToneCurve" | "commitEdit" | "resetParams"> & {
+  params: Pick<DevelopParams, "toneCurve" | "processVersion">;
+};
+
+/** The part of a mask's scope the mask instance uses. */
+type MaskSlice = Pick<MaskParamScope, "toneCurve" | "setToneCurve" | "commit">;
+
+/** The parts of the API this extension reaches for. */
+interface ApiSlice {
+  version: SafelightAPI["version"];
+  extensionId: string;
+  react: SafelightAPI["react"];
+  registerPanel: SafelightAPI["registerPanel"];
+  registerProcessingStage: SafelightAPI["registerProcessingStage"];
+  registerSettings: SafelightAPI["registerSettings"];
+  settings: Pick<SafelightAPI["settings"], "get" | "onChange">;
+  components: Pick<SafelightAPI["components"], "Panel" | "CurveEditor">;
+  stores: { useDevelopStore: StoreApi<DevelopSlice> };
+  develop: { useMaskScope: () => MaskSlice; curves: FakeCurves["curves"] };
+}
+
 export interface Rig {
   api: SafelightAPI;
-  develop: StoreApi<DevelopStoreState>;
+  develop: StoreApi<DevelopSlice>;
   calls: DevelopCall[];
   panels: PanelContribution[];
   stages: ProcessingStageContribution[];
@@ -58,7 +80,7 @@ export function fakeApi(toneCurve: ToneCurves = DEFAULT_CURVES): Rig {
   const maskStore = create<{ toneCurve: ToneCurves | undefined }>(() => ({ toneCurve: undefined }));
   let lastEditor: CurveEditorProps | null = null;
 
-  const develop: StoreApi<DevelopStoreState> = create<DevelopStoreState>()((set) => ({
+  const develop = create<DevelopSlice>()((set) => ({
     params: { toneCurve, processVersion: 2 },
     setToneCurve: (channel, points) => {
       calls.push({ setToneCurve: channel, points });
@@ -82,7 +104,7 @@ export function fakeApi(toneCurve: ToneCurves = DEFAULT_CURVES): Rig {
     return React.createElement("div", { "data-testid": "curve-editor" }, props.showPointValues ? "values" : "");
   }
 
-  const api: SafelightAPI = {
+  const api: ApiSlice = {
     version: 1,
     extensionId: "safelight.tone-curve",
     react: React,
@@ -99,7 +121,7 @@ export function fakeApi(toneCurve: ToneCurves = DEFAULT_CURVES): Rig {
     components: { Panel, CurveEditor },
     stores: { useDevelopStore: develop },
     develop: {
-      useMaskScope: (): MaskScope => {
+      useMaskScope: (): MaskSlice => {
         const value = maskStore((s) => s.toneCurve);
         return {
           toneCurve: value,
@@ -110,11 +132,12 @@ export function fakeApi(toneCurve: ToneCurves = DEFAULT_CURVES): Rig {
           commit: (label) => void mask.commits.push(label),
         };
       },
+      curves: fakeCurves([DEFAULT_CURVES]).curves,
     },
   };
 
   return {
-    api,
+    api: api as unknown as SafelightAPI,
     develop,
     calls,
     panels,

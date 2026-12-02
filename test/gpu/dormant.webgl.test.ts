@@ -5,7 +5,19 @@
 // declares no rule.
 
 import { DEFAULT_DEVELOP_PARAMS, proveDormancy } from "./dormancy-rig";
+import { initRuntime } from "@ext/rt";
+import type { SafelightAPI } from "@ext/safelight";
 import { STAGE_ID, toneCurveStage } from "@ext/stages";
+import { isDefaultToneCurves } from "@/catalog/types";
+import { buildMaskCurveLUT, buildMaskCurveLUTFloat, makeCurveEvaluator } from "@/rendering/curve";
+
+const curves = {
+  makeEvaluator: makeCurveEvaluator,
+  buildLUT: buildMaskCurveLUT,
+  buildLUTFloat: buildMaskCurveLUTFloat,
+  isIdentity: isDefaultToneCurves,
+};
+initRuntime({ develop: { curves } } as unknown as SafelightAPI);
 
 const CURVES = DEFAULT_DEVELOP_PARAMS.toneCurve;
 const BENT = [

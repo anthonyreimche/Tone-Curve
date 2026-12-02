@@ -57,4 +57,8 @@ describe("activate", () => {
   it("is a line 3 release", () => {
     expect(LINE).toBe(3);
   });
+
+  it("needs Safelight 3.2.9, whose curve maths build the table", () => {
+    expect(manifest.minAppVersion).toBe("3.2.9");
+  });
 });

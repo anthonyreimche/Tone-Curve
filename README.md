@@ -20,6 +20,10 @@ photos keep their curves. While the extension is off or uninstalled, those
 photos show without them; Develop says so and offers to bring it back. Masks'
 own curves keep rendering either way.
 
+From 3.1.2 the curves' table is built by Safelight's own curve maths, the
+same its curve editor draws with, so the extension needs Safelight 3.2.9 or
+newer.
+
 ## Resting block
 
 From 3.1.0, on Safelight 3.2.1 or newer, the live view leaves the Tone Curve block out of the develop shader while every curve is straight, on lines 2 and 3 (line 1 looks every pixel up in its 8-bit table). The picture is the same either way, and thumbnails and exports always run it.
@@ -48,5 +52,5 @@ npm run check    # all three, in that order
 
 `test/stages.test.ts` pins each line's stage text with the same hashes as
 Safelight's own copy (`src/rendering/webgl/essential-stages.test.ts` in the
-app). Change both together. `src/curve.ts` is core's curve maths; core's
-curve editor and the masks use the same, so keep them in step.
+app). Change both together. The curves' table comes from core's own curve
+maths (`api.develop.curves`), the same its curve editor draws with.

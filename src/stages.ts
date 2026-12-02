@@ -6,16 +6,23 @@
 // The tone curve's block of the develop program. Until Safelight 3.2.0 it was
 // core's own; its GLSL is core's, moved as written. It runs at the develop
 // program's tone-curve anchor, after Whites, Blacks and Contrast, and reads
-// one 256×1 table per photo: the master curve composed into each channel's
-// (curve.ts). Line 1 keeps the 8-bit table it was frozen with; lines 2 and 3
-// use half floats for process version 2 and later photos, so a gentle curve
-// is not quantized to 1/255, and the 8-bit table for version 1 photos. Line 1
+// one 256×1 table per photo: the master curve composed into each channel's,
+// built by core's curve maths (api.develop.curves). Line 1 keeps the 8-bit
+// table it was frozen with; lines 2 and 3 use half floats for process version
+// 2 and later photos, so a gentle curve is not quantized to 1/255, and the
+// 8-bit table for version 1 photos. Line 1
 // runs on every pixel, as core did for a version 1 photo; lines 2 and 3 skip
 // straight curves. Both read the table at the colour clipped to [0, 1]; from
 // process version 2, lines 2 and 3 add back what the clip took.
 
-import { buildRGBCurveLUT, buildRGBCurveLUTFloat, isDefaultToneCurves } from "./curve";
-import type { Line, ProcessingStageContribution, StageDerive } from "./safelight";
+import { api } from "./rt";
+import type { ProcessingStageContribution } from "./safelight";
+
+/** A release line: the process version its stage text was written for, and
+ *  the extension's major version. */
+export type Line = 1 | 2 | 3;
+
+type StageDerive = NonNullable<ProcessingStageContribution["derive"]>;
 
 export const STAGE_ID = "safelight.tone-curve.curve";
 
@@ -50,7 +57,7 @@ const RANGED_TONE_CURVE_HELPERS = `vec3 applyToneCurve(vec3 c) {
 let tableVersion = 0;
 
 const table8: StageDerive = ({ toneCurve }) => ({
-  uCurve: { data: buildRGBCurveLUT(toneCurve), width: 256, height: 1, format: "rgba8", version: ++tableVersion },
+  uCurve: { data: api.develop.curves.buildLUT(toneCurve), width: 256, height: 1, format: "rgba8", version: ++tableVersion },
 });
 
 /** Half floats from process version 2; a version 1 photo keeps the 8-bit
@@ -58,19 +65,19 @@ const table8: StageDerive = ({ toneCurve }) => ({
 const versionedTable: StageDerive = (params, ctx) =>
   params.processVersion >= 2
     ? {
-        uCurve: { data: buildRGBCurveLUTFloat(params.toneCurve), width: 256, height: 1, format: "rgba16f", version: ++tableVersion },
+        uCurve: { data: api.develop.curves.buildLUTFloat(params.toneCurve), width: 256, height: 1, format: "rgba16f", version: ++tableVersion },
       }
     : table8(params, ctx);
 
 /** The stage of release line `line`. */
 export function toneCurveStage(line: Line): ProcessingStageContribution {
-  const base = {
+  const base: Pick<ProcessingStageContribution, "id" | "name" | "phase" | "anchor" | "textures"> = {
     id: STAGE_ID,
     name: "Tone Curve",
     phase: "display-adjust",
     anchor: "tone-curve",
     textures: [{ key: "uCurve", kind: "photo" }],
-  } as const;
+  };
   if (line === 1) {
     return { ...base, glsl: "c = applyToneCurve(c);", helpers: TONE_CURVE_HELPERS, uniforms: [], derive: table8 };
   }
@@ -83,6 +90,6 @@ export function toneCurveStage(line: Line): ProcessingStageContribution {
     // it out of the program changes nothing. Line 1 looks every pixel up in
     // an 8-bit table and clips what it passes.
     dormantWhen: { uCurveActive: false },
-    derive: (params, ctx) => ({ ...versionedTable(params, ctx), uCurveActive: !isDefaultToneCurves(params.toneCurve) }),
+    derive: (params, ctx) => ({ ...versionedTable(params, ctx), uCurveActive: !api.develop.curves.isIdentity(params.toneCurve) }),
   };
 }

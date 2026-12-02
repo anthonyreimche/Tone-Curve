@@ -10,9 +10,9 @@
 
 import { TONE_CURVE_MASK_PANEL, ToneCurvePanel } from "./ToneCurvePanel";
 import { initRuntime } from "./rt";
-import type { Line, SafelightAPI } from "./safelight";
+import type { SafelightAPI } from "./safelight";
 import { TONE_CURVE_SETTINGS } from "./settings";
-import { toneCurveStage } from "./stages";
+import { type Line, toneCurveStage } from "./stages";
 
 export const PANEL_ID = "core.tone-curve";
 
