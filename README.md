@@ -24,6 +24,10 @@ From 3.1.2 the curves' table is built by Safelight's own curve maths, the
 same its curve editor draws with, so the extension needs Safelight 3.2.9 or
 newer.
 
+## Languages
+
+From 3.2.0, on Safelight 3.2.11 or newer, the panel and Preferences ▸ Tone Curve follow Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text. Undo's step names stay in English, because they are saved with the edit.
+
 ## Resting block
 
 From 3.1.0, on Safelight 3.2.1 or newer, the live view leaves the Tone Curve block out of the develop shader while every curve is straight, on lines 2 and 3 (line 1 looks every pixel up in its 8-bit table). The picture is the same either way, and thumbnails and exports always run it.

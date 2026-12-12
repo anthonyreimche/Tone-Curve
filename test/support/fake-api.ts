@@ -50,6 +50,7 @@ interface ApiSlice {
   registerProcessingStage: SafelightAPI["registerProcessingStage"];
   registerSettings: SafelightAPI["registerSettings"];
   settings: Pick<SafelightAPI["settings"], "get" | "onChange">;
+  i18n: SafelightAPI["i18n"];
   components: Pick<SafelightAPI["components"], "Panel" | "CurveEditor">;
   stores: { useDevelopStore: StoreApi<DevelopSlice> };
   develop: { useMaskScope: () => MaskSlice; curves: FakeCurves["curves"] };
@@ -67,9 +68,25 @@ export interface Rig {
   /** The props core's CurveEditor was last rendered with. */
   editor(): CurveEditorProps;
   mask: { toneCurve: ToneCurves | undefined; commits: string[] };
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
 }
 
-export function fakeApi(toneCurve: ToneCurves = DEFAULT_CURVES): Rig {
+/** Fills `{name}` placeholders the way core does; plural forms aren't needed here. */
+const fill = (text: string, values?: Readonly<Record<string, string | number>>): string =>
+  text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
+
+export interface Language {
+  language?: string;
+  messages?: Record<string, string>;
+}
+
+export function fakeApi(toneCurve: ToneCurves = DEFAULT_CURVES, { language = "en", messages = {} }: Language = {}): Rig {
+  const asked = new Set<string>();
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    asked.add(key);
+    return fill(messages[key] ?? key, values);
+  };
   const calls: DevelopCall[] = [];
   const panels: PanelContribution[] = [];
   const stages: ProcessingStageContribution[] = [];
@@ -118,6 +135,13 @@ export function fakeApi(toneCurve: ToneCurves = DEFAULT_CURVES): Rig {
         return () => void listeners.delete(cb);
       },
     },
+    i18n: {
+      t,
+      useT: () => t,
+      language: () => language,
+      useLanguage: () => language,
+      onChange: () => () => {},
+    },
     components: { Panel, CurveEditor },
     stores: { useDevelopStore: develop },
     develop: {
@@ -152,5 +176,6 @@ export function fakeApi(toneCurve: ToneCurves = DEFAULT_CURVES): Rig {
       return lastEditor;
     },
     mask,
+    asked,
   };
 }

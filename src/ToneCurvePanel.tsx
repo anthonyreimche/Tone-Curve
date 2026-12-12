@@ -29,8 +29,9 @@ function useShowPointValues(): boolean {
 
 export function ToneCurvePanel() {
   const { Panel } = api.components;
+  const t = api.i18n.useT();
   return (
-    <Panel title="Tone Curve">
+    <Panel id="Tone Curve" title={t("Tone Curve")}>
       <GlobalCurveEditor />
     </Panel>
   );

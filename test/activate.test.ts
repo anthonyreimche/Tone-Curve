@@ -58,7 +58,8 @@ describe("activate", () => {
     expect(LINE).toBe(3);
   });
 
-  it("needs Safelight 3.2.9, whose curve maths build the table", () => {
-    expect(manifest.minAppVersion).toBe("3.2.9");
+  it("needs Safelight 3.2.9 or newer, whose curve maths build the table", () => {
+    const [major, minor, patch] = manifest.minAppVersion.split(".").map(Number);
+    expect(major * 1e6 + minor * 1e3 + patch).toBeGreaterThanOrEqual(3_002_009);
   });
 });

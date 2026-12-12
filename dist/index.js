@@ -22,8 +22,11 @@ function o() {
 	return e.useEffect(() => t.settings.onChange(() => a(n())), []), i;
 }
 function s() {
-	let { Panel: n } = t.components;
-	return /* @__PURE__ */ e.createElement(n, { title: "Tone Curve" }, /* @__PURE__ */ e.createElement(c, null));
+	let { Panel: n } = t.components, r = t.i18n.useT();
+	return /* @__PURE__ */ e.createElement(n, {
+		id: "Tone Curve",
+		title: r("Tone Curve")
+	}, /* @__PURE__ */ e.createElement(c, null));
 }
 function c() {
 	let { CurveEditor: n } = t.components, r = t.stores.useDevelopStore, i = r((e) => e.params.toneCurve), a = r((e) => e.setToneCurve), s = r((e) => e.commitEdit), c = o();
