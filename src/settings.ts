@@ -8,12 +8,12 @@
 // of its settings.
 
 import type { SettingsContribution } from "./safelight";
-import { SHOW_POINT_VALUES } from "./ToneCurvePanel";
+import { SHOW_HISTOGRAM, SHOW_POINT_VALUES } from "./ToneCurvePanel";
 
 export const TONE_CURVE_SETTINGS: SettingsContribution = {
   title: "Tone Curve",
   order: 50,
-  keywords: ["curve", "point", "input", "output", "levels", "numbers", "exact"],
+  keywords: ["curve", "point", "input", "output", "levels", "numbers", "exact", "histogram"],
   fields: [
     {
       key: SHOW_POINT_VALUES,
@@ -21,6 +21,13 @@ export const TONE_CURVE_SETTINGS: SettingsContribution = {
       hint: "Show In and Out boxes under the curve for the selected point, in 0–255 levels, to read or type exact values.",
       type: "boolean",
       default: false,
+    },
+    {
+      key: SHOW_HISTOGRAM,
+      label: "Show histogram",
+      hint: "Show the photo's histogram faintly behind the curve: its brightness under RGB, and each colour's own under R, G and B.",
+      type: "boolean",
+      default: true,
     },
   ],
 };

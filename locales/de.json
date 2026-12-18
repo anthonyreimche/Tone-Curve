@@ -1,5 +1,7 @@
 {
   "Tone Curve": "Gradationskurve",
   "Show point values": "Punktwerte anzeigen",
-  "Show In and Out boxes under the curve for the selected point, in 0–255 levels, to read or type exact values.": "Zeigt unter der Kurve die Felder „Eingabe“ und „Ausgabe“ für den ausgewählten Punkt in Stufen von 0–255, um exakte Werte abzulesen oder einzugeben."
+  "Show In and Out boxes under the curve for the selected point, in 0–255 levels, to read or type exact values.": "Zeigt unter der Kurve die Felder „Eingabe“ und „Ausgabe“ für den ausgewählten Punkt in Stufen von 0–255, um exakte Werte abzulesen oder einzugeben.",
+  "Show histogram": "Histogramm anzeigen",
+  "Show the photo's histogram faintly behind the curve: its brightness under RGB, and each colour's own under R, G and B.": "Zeigt das Histogramm des Fotos blass hinter der Kurve: seine Helligkeit unter RGB und das jeder Farbe unter R, G und B."
 }

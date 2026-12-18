@@ -40,11 +40,14 @@ describe("activate", () => {
     expect(rig.calls).toEqual([{ resetParams: ["toneCurve"], label: "Reset Tone Curve" }]);
   });
 
-  it("registers Preferences ▸ Tone Curve with core's key", () => {
+  it("registers Preferences ▸ Tone Curve with core's key, and the histogram on", () => {
     const rig = fakeApi();
     activate(rig.api);
     expect(rig.settingsSections).toEqual([TONE_CURVE_SETTINGS]);
-    expect(TONE_CURVE_SETTINGS.fields.map((f) => [f.key, f.default])).toEqual([["showPointValues", false]]);
+    expect(TONE_CURVE_SETTINGS.fields.map((f) => [f.key, f.default])).toEqual([
+      ["showPointValues", false],
+      ["showHistogram", true],
+    ]);
   });
 
   it("registers the stage of the line its major version names", () => {

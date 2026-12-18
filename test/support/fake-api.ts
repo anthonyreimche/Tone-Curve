@@ -34,7 +34,7 @@ const LINE = [
 export const DEFAULT_CURVES: ToneCurves = { rgb: LINE, red: LINE, green: LINE, blue: LINE };
 
 /** The part of core's develop store the panel and its reset use. */
-export type DevelopSlice = Pick<DevelopState, "setToneCurve" | "commitEdit" | "resetParams"> & {
+export type DevelopSlice = Pick<DevelopState, "setToneCurve" | "commitEdit" | "resetParams" | "histogram"> & {
   params: Pick<DevelopParams, "toneCurve" | "processVersion">;
 };
 
@@ -99,6 +99,7 @@ export function fakeApi(toneCurve: ToneCurves = DEFAULT_CURVES, { language = "en
 
   const develop = create<DevelopSlice>()((set) => ({
     params: { toneCurve, processVersion: 2 },
+    histogram: null,
     setToneCurve: (channel, points) => {
       calls.push({ setToneCurve: channel, points });
       set((s) => ({ params: { ...s.params, toneCurve: { ...s.params.toneCurve, [channel]: points } } }));

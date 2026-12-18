@@ -1,5 +1,7 @@
 {
   "Tone Curve": "色调曲线",
   "Show point values": "显示点数值",
-  "Show In and Out boxes under the curve for the selected point, in 0–255 levels, to read or type exact values.": "在曲线下方显示所选点的“输入”和“输出”框（0–255 色阶），用于读取或输入精确数值。"
+  "Show In and Out boxes under the curve for the selected point, in 0–255 levels, to read or type exact values.": "在曲线下方显示所选点的“输入”和“输出”框（0–255 色阶），用于读取或输入精确数值。",
+  "Show histogram": "显示直方图",
+  "Show the photo's histogram faintly behind the curve: its brightness under RGB, and each colour's own under R, G and B.": "在曲线后方淡淡地显示照片的直方图：RGB 下为亮度，R、G、B 下为各颜色自己的直方图。"
 }

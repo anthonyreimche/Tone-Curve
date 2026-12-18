@@ -9,7 +9,11 @@ for red, green and blue.
   the selected point, in 0–255 levels, to read or type exact values. With
   Accessibility ▸ Keyboard canvas editing on, the curve also takes the arrow
   keys.
-- Masks get the same editor, over the mask's own curves.
+- The photo's histogram lies faintly behind the curve: its brightness under
+  RGB, and each colour's own under R, G and B. Preferences ▸ Tone Curve ▸
+  **Show histogram** turns it off. It needs Safelight 3.2.12 or newer.
+- Masks get the same editor, over the mask's own curves, without the
+  histogram: the photo's isn't the mask's.
 
 Each drag is one Undo step. Right-click the panel's header and choose
 **Reset to defaults** to straighten every curve as one step.

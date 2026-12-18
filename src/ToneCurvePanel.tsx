@@ -6,12 +6,14 @@
 // The Develop "Tone Curve" panel and its per-mask instance, both core's
 // CurveEditor: over the photo's curves, and over a mask's own. Preferences ▸
 // Tone Curve's Show point values adds the selected point's In and Out boxes to
-// both, live.
+// both, live. Show histogram puts Develop's histogram behind the photo's
+// curves; a mask's curves go without, since the photo's isn't the mask's.
 
 import { React, api } from "./rt";
 import type { MaskPanelContribution, ToneCurves } from "./safelight";
 
 export const SHOW_POINT_VALUES = "showPointValues";
+export const SHOW_HISTOGRAM = "showHistogram";
 
 const LINE = [
   { x: 0, y: 0 },
@@ -19,13 +21,15 @@ const LINE = [
 ];
 const DEFAULT_CURVES: ToneCurves = { rgb: LINE, red: LINE, green: LINE, blue: LINE };
 
-/** The preference, following changes while the panel is open. */
-function useShowPointValues(): boolean {
-  const read = () => api.settings.get(SHOW_POINT_VALUES, false);
-  const [show, setShow] = React.useState(read);
-  React.useEffect(() => api.settings.onChange(() => setShow(read())), []);
-  return show;
+/** A preference, following changes while the panel is open. */
+function useSetting(key: string, fallback: boolean): boolean {
+  const read = () => api.settings.get(key, fallback);
+  const [value, setValue] = React.useState(read);
+  React.useEffect(() => api.settings.onChange(() => setValue(read())), []);
+  return value;
 }
+
+const useShowPointValues = () => useSetting(SHOW_POINT_VALUES, false);
 
 export function ToneCurvePanel() {
   const { Panel } = api.components;
@@ -46,12 +50,15 @@ function GlobalCurveEditor() {
   const setToneCurve = useDevelopStore((s) => s.setToneCurve);
   const commitEdit = useDevelopStore((s) => s.commitEdit);
   const showPointValues = useShowPointValues();
+  const showHistogram = useSetting(SHOW_HISTOGRAM, true);
+  const histogram = useDevelopStore((s) => (showHistogram ? s.histogram : null));
   return (
     <CurveEditor
       curves={curves}
       onChange={setToneCurve}
       onCommit={() => void commitEdit("Tone Curve")}
       showPointValues={showPointValues}
+      histogram={histogram}
     />
   );
 }
